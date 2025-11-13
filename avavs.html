@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Integrated AVAVS Habitome Console | Y2Z × Lotus Care Rehab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-soft: #eef2ff;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37,99,235,0.08);
+      --accent-alt: #22c55e;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --radius-xl: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 14px 40px rgba(15,23,42,0.10);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, -system-ui, sans-serif;
+      --transition: 0.22s ease;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app-wrap {
+      max-width: 1240px;
+      margin: 20px auto 32px;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    header .title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    header .title span.sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .badge-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0,1fr);
+      gap: 14px;
+      align-items: flex-start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: sticky;
+      top: 10px;
+    }
+    .sidebar-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .nav-btn {
+      border: none;
+      width: 100%;
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .nav-btn span.label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn span.step {
+      width: 16px;
+      height: 16px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      font-size: 0.62rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #eff6ff;
+      box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+    }
+    .nav-btn.active span.step {
+      background: rgba(15,23,42,0.96);
+      color: #eff6ff;
+    }
+    .nav-btn:hover:not(.active) {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+    .nav-caption {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .status-card {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      font-size: 0.7rem;
+      display: grid;
+      gap: 2px;
+    }
+    .status-label { color: var(--muted); }
+    .status-value {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .content {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 16px;
+      min-height: 420px;
+    }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(4px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    h2.section-title {
+      font-size: 1.02rem;
+      margin: 0 0 2px;
+    }
+    p.section-sub {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 6px;
+    }
+    .field label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      padding: 6px 7px;
+      font-size: 0.78rem;
+      outline: none;
+      transition: var(--transition);
+      font-family: inherit;
+      background: #f9fafb;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.06);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 4px 0 2px;
+    }
+    .pill {
+      padding: 3px 7px;
+      font-size: 0.68rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+      background: #fff;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .btn {
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #eff6ff;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(37,99,235,0.4);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      background: #f3f4ff;
+      color: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+      margin-top: 4px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 4px 5px;
+      text-align: center;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+    td.habit-label {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .tracker-cell {
+      cursor: pointer;
+      transition: var(--transition);
+      background: #ffffff;
+    }
+    .tracker-cell.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+      gap: 8px;
+      margin: 6px 0;
+    }
+    .summary-card {
+      border-radius: 14px;
+      padding: 7px 8px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      font-size: 0.7rem;
+      display: grid;
+      gap: 2px;
+    }
+    .summary-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .summary-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .summary-note {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .pill-small {
+      font-size: 0.6rem;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-block;
+      margin-right: 3px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrap">
+  <header>
+    <div class="title">
+      <div>Integrated AVAVS Habitome Console</div>
+      <span class="sub">
+        Y2Z Life Systems × Lotus Care Rehab · One-page integrative planner for Autism, ADHD & Neurodevelopmental Rehab
+      </span>
+    </div>
+    <div class="badge-wrap">
+      <div class="badge"><span class="dot"></span> AVAVS Framework</div>
+      <div class="badge"><span class="dot"></span> Clinical × Habitome</div>
+      <div class="badge"><span class="dot"></span> Parent Ecosystem</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Integrative Flow</div>
+      <button class="nav-btn active" data-view="about">
+        <span class="label"><span class="step">0</span> Overview</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="case">
+        <span class="label"><span class="step">1</span> Child & Case</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="avavs">
+        <span class="label"><span class="step">2</span> AVAVS Snapshot</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="clinical">
+        <span class="label"><span class="step">3</span> Clinical Goals Map</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="plan">
+        <span class="label"><span class="step">4</span> Integrated Plan</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="parent">
+        <span class="label"><span class="step">5</span> Parent Ecosystem</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="monitor">
+        <span class="label"><span class="step">6</span> Monitoring</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="summary">
+        <span class="label"><span class="step">✔</span> Summary</span><span>›</span>
+      </button>
+
+      <div class="nav-caption">
+        Use this with Lotus team & parents: 1 console → structure, function & regulation across home, clinic & school.
+      </div>
+      <div class="status-card">
+        <div class="status-label">Child:</div>
+        <div class="status-value" id="statusChild">Not set</div>
+        <div class="status-label">AVAVS Habitome Score:</div>
+        <div class="status-value" id="statusScore">–</div>
+        <div class="status-label">Active Focus:</div>
+        <div class="status-value" id="statusFocus">–</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+      <!-- OVERVIEW -->
+      <section class="view active" id="view-about">
+        <h2 class="section-title">Why this console?</h2>
+        <p class="section-sub">
+          To turn “multiple therapies + random advice” into one integrated plan:
+          AVAVS (Āhāra, Vihāra, Āchāra, Vichāra, Sanchāra) × Habitome × Lotus’ clinical goals × parent behavior.
+        </p>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">One View</div>
+            <div class="summary-note">
+              Child profile, AVAVS limits, therapy goals, routines, Q-dots & parent modules in one structured flow.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">For Whom</div>
+            <div class="summary-note">
+              Autism, ADHD, LD, speech, motor, hearing – any case where daily life architecture matters.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Core Idea</div>
+            <div class="summary-note">
+              Select 3–5 focus actions that align home + school with Lotus therapy instead of overloading families.
+            </div>
+          </div>
+        </div>
+        <p class="section-sub">
+          Start with <span class="pill-small">Child & Case</span>.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-view-jump="case">Begin →</button>
+        </div>
+      </section>
+
+      <!-- CHILD & CASE -->
+      <section class="view" id="view-case">
+        <h2 class="section-title">Step 1 · Child & Case Details</h2>
+        <p class="section-sub">
+          Minimal but essential context so all modules talk to each other.
+        </p>
+        <div class="grid-2">
+          <div class="field">
+            <label>Child Name</label>
+            <input id="childName" type="text" placeholder="e.g., Aadhya S." />
+          </div>
+          <div class="field">
+            <label>Age</label>
+            <input id="childAge" type="number" min="2" max="18" placeholder="e.g., 7" />
+          </div>
+          <div class="field">
+            <label>Primary Clinical Tags (Lotus)</label>
+            <select id="childTags" multiple size="4">
+              <option>Autism Spectrum</option>
+              <option>ADHD</option>
+              <option>Learning Difficulty</option>
+              <option>Speech/Language Delay</option>
+              <option>Motor / CP / Physio</option>
+              <option>Hearing / CI / HA</option>
+              <option>Behavior / Emotional</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Lead Therapists</label>
+            <input id="childTeam" type="text" placeholder="e.g., SLP + OT + Psychologist" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Key 3–5 Functional Goals (from Lotus team)</label>
+          <textarea id="childGoals" placeholder="e.g., Follow simple instructions, reduce aggression in evenings, improve communication attempts, better school participation."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="about">← Back</button>
+          <button class="btn btn-primary" id="saveCase">Save & go to AVAVS Snapshot →</button>
+        </div>
+      </section>
+
+      <!-- AVAVS SNAPSHOT -->
+      <section class="view" id="view-avavs">
+        <h2 class="section-title">Step 2 · AVAVS Snapshot (Structure Level)</h2>
+        <p class="section-sub">
+          Rate each pillar 1–5. This is not judgement; it guides where Y2Z + Lotus should act first.
+        </p>
+        <div class="grid-2">
+          <div class="field">
+            <label>Āhāra · Food Rhythm & Quality</label>
+            <select class="avavs-input" data-key="ahara">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Highly irregular / junk heavy</option>
+              <option value="2">2 · Many gaps; frequent battles</option>
+              <option value="3">3 · Mixed; some structure</option>
+              <option value="4">4 · Mostly structured & balanced</option>
+              <option value="5">5 · Very supportive of regulation</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Vihāra · Sleep, Rest, Play</label>
+            <select class="avavs-input" data-key="vihara">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Late, poor, chaotic</option>
+              <option value="2">2 · Irregular; high pre-sleep screen</option>
+              <option value="3">3 · Some routine</option>
+              <option value="4">4 · Predictable</option>
+              <option value="5">5 · Strong & calming</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Āchāra · Routines, Self-care, Rules</label>
+            <select class="avavs-input" data-key="achara">
+              <option value="0">Select rating</option>
+              <option value="1">1 · No routine; constant conflict</option>
+              <option value="2">2 · Few rules; inconsistent</option>
+              <option value="3">3 · Some charts; patchy</option>
+              <option value="4">4 · Clear visual routines</option>
+              <option value="5">5 · Stable, child understands flow</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Vichāra · Emotions & Parent Response</label>
+            <select class="avavs-input" data-key="vichara">
+              <option value="0">Select rating</option>
+              <option value="1">1 · High shouting, shame, confusion</option>
+              <option value="2">2 · Frequent reactive responses</option>
+              <option value="3">3 · Mixed; some calm attempts</option>
+              <option value="4">4 · Mostly consistent & supportive</option>
+              <option value="5">5 · Strong co-regulation & understanding</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sanchāra · Movement, Sensory, Transitions, Screens</label>
+            <select class="avavs-input" data-key="sanchara">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Chaotic screens, no prep for transitions</option>
+              <option value="2">2 · Some supports; many meltdowns</option>
+              <option value="3">3 · Mixed; some movement / sensory strategies</option>
+              <option value="4">4 · Planned breaks & basic rules</option>
+              <option value="5">5 · Well-designed transitions & sensory supports</option>
+            </select>
+          </div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">AVAVS Habitome Score</div>
+            <div class="summary-value" id="avavsScore">–</div>
+            <div class="summary-note" id="avavsBand">Complete all ratings.</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Suggested Focus Pillars</div>
+            <div class="summary-note" id="avavsFocus">
+              Lowest 1–2 pillars will be recommended as structural priorities.
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="case">← Back</button>
+          <button class="btn btn-primary" id="toClinical">Next → Map Clinical Goals</button>
+        </div>
+      </section>
+
+      <!-- CLINICAL GOALS MAP -->
+      <section class="view" id="view-clinical">
+        <h2 class="section-title">Step 3 · Map Lotus Clinical Goals to AVAVS</h2>
+        <p class="section-sub">
+          Connect therapy targets to lifestyle pillars so the integrated plan is not random.
+        </p>
+        <div class="field">
+          <label>Clinical Focus Areas (select relevant)</label>
+          <div class="pill-row" id="clinicalPills">
+            <div class="pill" data-key="speech">Speech & Language</div>
+            <div class="pill" data-key="ot">Sensory & OT Goals</div>
+            <div class="pill" data-key="physio">Motor / Physio</div>
+            <div class="pill" data-key="psych">Behavior / Emotional</div>
+            <div class="pill" data-key="speduc">Academic / IEP</div>
+            <div class="pill" data-key="audio">Hearing / Listening</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">Auto Map (read-only logic)</div>
+          <div class="summary-note" id="clinicalMap">
+            Select focus areas above to see which AVAVS pillars they lean on.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="avavs">← Back</button>
+          <button class="btn btn-primary" id="toPlan">Next → Integrated Top-5 Plan</button>
+        </div>
+      </section>
+
+      <!-- INTEGRATED PLAN -->
+      <section class="view" id="view-plan">
+        <h2 class="section-title">Step 4 · Integrated Top-5 Plan</h2>
+        <p class="section-sub">
+          Choose up to 5 integrated actions (therapy + AVAVS + Habitome + parent behavior).
+        </p>
+        <div class="field">
+          <label>Pick Integrated Actions (max 5)</label>
+          <div class="pill-row" id="planPills">
+            <div class="pill" data-key="morningChart">Visual morning routine (Āchāra × OT/Psych)</div>
+            <div class="pill" data-key="sleepProtocol">Sleep & screen protocol (Vihāra × Psych)</div>
+            <div class="pill" data-key="yDietBase">Y-Diet base: breakfast + smart snacks (Āhāra)</div>
+            <div class="pill" data-key="calmCorner">Calm corner + meltdown script (Vichāra × Psych/OT)</div>
+            <div class="pill" data-key="movementBursts">Movement bursts & sensory diet (Sanchāra × OT/Physio)</div>
+            <div class="pill" data-key="speechRoutines">Speech practice inside routines (Speech × Āchāra)</div>
+            <div class="pill" data-key="hearingHabit">Hearing device & listening routine (Audio × Sanchāra)</div>
+            <div class="pill" data-key="studyZone">Study zone + chunked homework (Sp.Ed × Āchāra/Vichāra)</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Auto-Suggested Micro-Plan</label>
+          <div id="planBox" style="font-size:0.72rem;color:var(--muted);padding:6px 7px;border-radius:12px;border:1px dashed var(--line);background:#f9fafb;">
+            Select actions to generate a parent-friendly integrated plan.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="clinical">← Back</button>
+          <button class="btn btn-primary" id="toParent">Next → Parent Ecosystem</button>
+        </div>
+      </section>
+
+      <!-- PARENT ECOSYSTEM -->
+      <section class="view" id="view-parent">
+        <h2 class="section-title">Step 5 · Parent Ecosystem & Education</h2>
+        <p class="section-sub">
+          Select which supports this family needs. This becomes your standardized parent-education map.
+        </p>
+        <div class="field">
+          <label>Parent Support Modules (tick)</label>
+          <div class="pill-row" id="parentPills">
+            <div class="pill" data-key="understandDx">Understanding Autism/ADHD without blame</div>
+            <div class="pill" data-key="routineTraining">How to use visual routines & Q-dots</div>
+            <div class="pill" data-key="screenRules">Screens, sleep & behavior basics</div>
+            <div class="pill" data-key="meltdownCoach">Meltdown handling & calm scripts</div>
+            <div class="pill" data-key="foodCoach">Y-Diet basics & feeding without fights</div>
+            <div class="pill" data-key="schoolPartner">Working with school as partners</div>
+            <div class="pill" data-key="parentCare">Parent stress & self-care</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes for Parent Education Plan</label>
+          <textarea id="parentNotes" placeholder="e.g., Start with screen & sleep module + meltdown coaching; mother very motivated, father joins weekends."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="plan">← Back</button>
+          <button class="btn btn-primary" id="toMonitor">Next → Monitoring Grid</button>
+        </div>
+      </section>
+
+      <!-- MONITORING -->
+      <section class="view" id="view-monitor">
+        <h2 class="section-title">Step 6 · Monitoring & Review (Weekly)</h2>
+        <p class="section-sub">
+          Track only the selected integrated actions. Click cells to mark done (✓). Use in Lotus × Y2Z reviews.
+        </p>
+        <div id="monInfo" class="section-sub" style="margin-bottom:4px;"></div>
+        <div id="monTableWrap"></div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">Weekly Adherence</div>
+            <div class="summary-value" id="monScore">–</div>
+            <div class="summary-note">
+              Look for trend, not perfection. If very low → simplify plan, not blame parent.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Review Hint</div>
+            <div class="summary-note">
+              In review meets: check if integrated plan is realistic; adjust 1–2 steps max.
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="parent">← Back</button>
+          <button class="btn btn-primary" data-view-jump="summary">Go to Summary →</button>
+        </div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section class="view" id="view-summary">
+        <h2 class="section-title">Summary · Integrated AVAVS Habitome Snapshot</h2>
+        <p class="section-sub">
+          Use this as a co-branded record for the child’s integrated plan (print / PDF from browser).
+        </p>
+        <div class="summary-card">
+          <div class="summary-title">Child & Case</div>
+          <div class="summary-note" id="sumChild">–</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">AVAVS Habitome Score</div>
+            <div class="summary-value" id="sumAvavsScore">–</div>
+            <div class="summary-note" id="sumAvavsBand">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Clinical Focus Areas</div>
+            <div class="summary-note" id="sumClinical">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Integrated Top-5 Actions</div>
+            <div class="summary-note" id="sumPlan">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Parent Modules Selected</div>
+            <div class="summary-note" id="sumParent">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Last Week Adherence</div>
+            <div class="summary-value" id="sumMon">–</div>
+            <div class="summary-note">Use across cycles to demonstrate impact of Lotus × Y2Z model.</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">Micro-Plan (for Parents & Therapists)</div>
+          <div class="summary-note" id="sumPlanText">
+            Integrated micro-plan text will appear once actions are selected.
+          </div>
+        </div>
+        <p class="section-sub" style="margin-top:6px;">
+          For production: connect this console to secure logins, EMR, and analytics for research.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="monitor">← Back</button>
+          <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // ---- STATE ----
+  const state = {
+    child: { name:"", age:"", tags:[], team:"", goals:"" },
+    avavs: { ahara:0, vihara:0, achara:0, vichara:0, sanchara:0 },
+    clinical: { keys:[] },
+    plan: { keys:[], html:"" },
+    parent: { keys:[], notes:"" },
+    monitor: { habits:[], cells:[] }
+  };
+
+  // ---- NAVIGATION ----
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const el = document.getElementById('view-' + id);
+    if (el) el.classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === id);
+    });
+
+    if (id === 'summary') refreshSummary();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.view));
+  });
+  document.querySelectorAll('[data-view-jump]').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.getAttribute('data-view-jump')));
+  });
+
+  // ---- STEP 1: CASE ----
+  document.getElementById('saveCase').addEventListener('click', () => {
+    const name = document.getElementById('childName').value.trim();
+    const age = document.getElementById('childAge').value.trim();
+    const team = document.getElementById('childTeam').value.trim();
+    const goals = document.getElementById('childGoals').value.trim();
+    const tagsSel = document.getElementById('childTags');
+    const tags = Array.from(tagsSel.selectedOptions).map(o => o.value);
+
+    state.child = { name, age, team, goals, tags };
+    document.getElementById('statusChild').textContent = name || "Not set";
+    showView('avavs');
+  });
+
+  // ---- STEP 2: AVAVS SNAPSHOT ----
+  document.querySelectorAll('.avavs-input').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const key = sel.dataset.key;
+      state.avavs[key] = parseInt(sel.value || "0", 10);
+      updateAvavsScore();
+    });
+  });
+
+  function updateAvavsScore() {
+    const vals = Object.values(state.avavs);
+    const filled = vals.filter(v => v > 0);
+    const scoreEl = document.getElementById('avavsScore');
+    const bandEl = document.getElementById('avavsBand');
+    const focusEl = document.getElementById('avavsFocus');
+    const statusScore = document.getElementById('statusScore');
+
+    if (filled.length < 5) {
+      scoreEl.textContent = "–";
+      bandEl.textContent = "Complete all 5 pillars to view score.";
+      focusEl.textContent = "Lowest pillars will guide priorities.";
+      statusScore.textContent = "–";
+      return;
+    }
+
+    const total = vals.reduce((a,b)=>a+b,0);
+    const max = 25;
+    const pct = Math.round((total/max)*100);
+    scoreEl.textContent = pct + "/100";
+    statusScore.textContent = pct + "/100";
+
+    let band;
+    if (pct <= 39) band = "High chaos Habitome: start with 1–2 foundational changes.";
+    else if (pct <= 69) band = "Mixed Habitome: suitable for pilot; target 2–3 zones.";
+    else if (pct <= 85) band = "Supportive Habitome: fine-tune for specific needs.";
+    else band = "Strong Habitome: maintain & apply precise tweaks.";
+    bandEl.textContent = band;
+
+    const entries = Object.entries(state.avavs).sort((a,b)=>a[1]-b[1]);
+    const low = entries.slice(0,2).map(([k]) => labelAVAVS(k));
+    focusEl.textContent = "Suggested structural focus: " + low.join(", ") + ".";
+
+    document.getElementById('statusFocus').textContent = low.join(", ");
+  }
+
+  function labelAVAVS(k) {
+    const map = {
+      ahara:"Āhāra (Food)",
+      vihara:"Vihāra (Sleep/Rest)",
+      achara:"Āchāra (Routines)",
+      vichara:"Vichāra (Emotions/Parent)",
+      sanchara:"Sanchāra (Movement/Screens)"
+    };
+    return map[k] || k;
+  }
+
+  document.getElementById('toClinical').addEventListener('click', () => showView('clinical'));
+
+  // ---- STEP 3: CLINICAL MAP ----
+  const clinicalPills = document.getElementById('clinicalPills');
+  clinicalPills.addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    const key = pill.dataset.key;
+    const idx = state.clinical.keys.indexOf(key);
+    if (idx >= 0) {
+      state.clinical.keys.splice(idx,1);
+      pill.classList.remove('active');
+    } else {
+      state.clinical.keys.push(key);
+      pill.classList.add('active');
+    }
+    updateClinicalMap();
+  });
+
+  function updateClinicalMap() {
+    const out = document.getElementById('clinicalMap');
+    if (!state.clinical.keys.length) {
+      out.textContent = "Select clinical focus areas to see suggested AVAVS linkages.";
+      return;
+    }
+    const mapLines = [];
+    if (state.clinical.keys.includes('speech')) {
+      mapLines.push("Speech & Language → Āchāra (communication routines), Vichāra (parent language), Sanchāra (listening environments).");
+    }
+    if (state.clinical.keys.includes('ot')) {
+      mapLines.push("Sensory & OT → Vihāra (calm/sleep), Sanchāra (sensory diet, transitions), Āchāra (structured activities).");
+    }
+    if (state.clinical.keys.includes('physio')) {
+      mapLines.push("Motor / Physio → Sanchāra (movement play, posture), Āchāra (exercise routines).");
+    }
+    if (state.clinical.keys.includes('psych')) {
+      mapLines.push("Behavior / Emotional → Vichāra (co-regulation), Vihāra (sleep), Sanchāra (triggers), Āchāra (clear rules).");
+    }
+    if (state.clinical.keys.includes('speduc')) {
+      mapLines.push("Academic / IEP → Āchāra (study routines), Vichāra (encouragement), Vihāra (rest before tasks).");
+    }
+    if (state.clinical.keys.includes('audio')) {
+      mapLines.push("Hearing / Listening → Sanchāra (device routines, acoustics), Āchāra (consistent use), Vichāra (supportive talk).");
+    }
+    out.innerHTML = mapLines.join("<br>");
+  }
+
+  document.getElementById('toPlan').addEventListener('click', () => showView('plan'));
+
+  // ---- STEP 4: INTEGRATED PLAN ----
+  const planPills = document.getElementById('planPills');
+  planPills.addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    const key = pill.dataset.key;
+    const idx = state.plan.keys.indexOf(key);
+    if (idx >= 0) {
+      state.plan.keys.splice(idx,1);
+      pill.classList.remove('active');
+    } else {
+      if (state.plan.keys.length >= 5) return;
+      state.plan.keys.push(key);
+      pill.classList.add('active');
+    }
+    updatePlanBox();
+  });
+
+  function updatePlanBox() {
+    const box = document.getElementById('planBox');
+    if (!state.plan.keys.length) {
+      box.textContent = "Select integrated actions to generate a micro-plan.";
+      state.plan.html = "";
+      return;
+    }
+    let html = "";
+    state.plan.keys.forEach(k => {
+      if (k === 'morningChart') {
+        html += "<div><strong>Morning Routine:</strong> Visual chart (wake, toilet, brush, dress, breakfast, bag). One parent cue; link to OT/SLP goals.</div>";
+      }
+      if (k === 'sleepProtocol') {
+        html += "<div><strong>Sleep Protocol:</strong> Fixed window; no screens 45 mins before; 3-step wind-down; Psych/OT-aligned for sensory needs.</div>";
+      }
+      if (k === 'yDietBase') {
+        html += "<div><strong>Y-Diet Base:</strong> Daily breakfast, simple local meals, limited UPF; hydration; no extreme/fad changes without clinician.</div>";
+      }
+      if (k === 'calmCorner') {
+        html += "<div><strong>Calm Corner:</strong> Defined spot + 3-step script; used for meltdowns instead of shouting.</div>";
+      }
+      if (k === 'movementBursts') {
+        html += "<div><strong>Movement Bursts:</strong> 2–4 short active play/sensory sets daily; Physio/OT guided.</div>";
+      }
+      if (k === 'speechRoutines') {
+        html += "<div><strong>Speech in Routine:</strong> Embed SLP targets into meals, bath, play; not only “exercise time”.</div>";
+      }
+      if (k === 'hearingHabit') {
+        html += "<div><strong>Hearing Habits:</strong> Fixed device check routine, quiet corner, listening games in daily flow.</div>";
+      }
+      if (k === 'studyZone') {
+        html += "<div><strong>Study Zone:</strong> Clutter-free corner, 10–15 min blocks, visual schedule; aligns with IEP.</div>";
+      }
+    });
+    box.innerHTML = html;
+    state.plan.html = html;
+  }
+
+  document.getElementById('toParent').addEventListener('click', () => showView('parent'));
+
+  // ---- STEP 5: PARENT ECOSYSTEM ----
+  const parentPills = document.getElementById('parentPills');
+  parentPills.addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    const key = pill.dataset.key;
+    const idx = state.parent.keys.indexOf(key);
+    if (idx >= 0) {
+      state.parent.keys.splice(idx,1);
+      pill.classList.remove('active');
+    } else {
+      state.parent.keys.push(key);
+      pill.classList.add('active');
+    }
+  });
+
+  document.getElementById('parentNotes').addEventListener('input', e => {
+    state.parent.notes = e.target.value;
+  });
+
+  document.getElementById('toMonitor').addEventListener('click', () => {
+    buildMonitorTable();
+    showView('monitor');
+  });
+
+  // ---- STEP 6: MONITORING ----
+  function buildMonitorTable() {
+    const wrap = document.getElementById('monTableWrap');
+    const keys = state.plan.keys;
+    wrap.innerHTML = "";
+    if (!keys.length) {
+      wrap.innerHTML =
+        "<div style='font-size:0.74rem;color:var(--muted);padding:6px 7px;border-radius:10px;border:1px dashed var(--line);background:#f9fafb;'>Select at least one integrated action to track.</div>";
+      state.monitor.habits = [];
+      state.monitor.cells = [];
+      document.getElementById('monInfo').textContent = "";
+      document.getElementById('monScore').textContent = "–";
+      return;
+    }
+
+    const habits = keys.map(labelHabit);
+    state.monitor.habits = habits;
+    state.monitor.cells = habits.map(()=>Array(7).fill(false));
+
+    const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    let html = "<table><thead><tr><th>Action</th>";
+    days.forEach(d => html += "<th>"+d+"</th>");
+    html += "</tr></thead><tbody>";
+    habits.forEach((h,i) => {
+      html += "<tr><td class='habit-label'>"+h+"</td>";
+      days.forEach((d,j) => {
+        html += "<td class='tracker-cell' data-row='"+i+"' data-col='"+j+"'></td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+
+    document.getElementById('monInfo').textContent =
+      "Parents tick when the action was reasonably followed. Use as a neutral reflection tool.";
+
+    document.querySelectorAll('.tracker-cell').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const r = parseInt(cell.dataset.row,10);
+        const c = parseInt(cell.dataset.col,10);
+        const cur = state.monitor.cells[r][c];
+        state.monitor.cells[r][c] = !cur;
+        cell.classList.toggle('active', !cur);
+        cell.textContent = !cur ? "✓" : "";
+        updateMonScore();
+      });
+    });
+
+    updateMonScore();
+  }
+
+  function labelHabit(k) {
+    const map = {
+      morningChart: "Use morning visual routine",
+      sleepProtocol: "Follow sleep & screen protocol",
+      yDietBase: "Maintain Y-Diet base (meals + hydration)",
+      calmCorner: "Use calm corner for meltdowns",
+      movementBursts: "Do planned movement/sensory bursts",
+      speechRoutines: "Embed speech practice in routines",
+      hearingHabit: "Follow hearing device routine",
+      studyZone: "Use structured study zone & chunks"
+    };
+    return map[k] || k;
+  }
+
+  function updateMonScore() {
+    const cells = state.monitor.cells;
+    if (!cells.length) {
+      document.getElementById('monScore').textContent = "–";
+      return;
+    }
+    let total = 0, done = 0;
+    cells.forEach(row => row.forEach(v => { total++; if (v) done++; }));
+    const pct = total ? Math.round((done/total)*100) : 0;
+    document.getElementById('monScore').textContent = pct ? pct + "% of plan followed" : "–";
+  }
+
+  // ---- SUMMARY ----
+  function refreshSummary() {
+    // Child
+    const c = state.child;
+    const sumChild = document.getElementById('sumChild');
+    if (!c.name) {
+      sumChild.textContent = "Set child & case details in Step 1.";
+    } else {
+      const tags = c.tags && c.tags.length ? c.tags.join(", ") : "No tags";
+      sumChild.textContent =
+        `${c.name}, Age ${c.age || "–"} · ${tags} · Team: ${c.team || "–"} · Goals: ${c.goals || "–"}`;
+    }
+
+    // AVAVS
+    const vals = Object.values(state.avavs);
+    const sumScore = document.getElementById('sumAvavsScore');
+    const sumBand = document.getElementById('sumAvavsBand');
+    if (vals.some(v => v === 0)) {
+      sumScore.textContent = "–";
+      sumBand.textContent = "Complete AVAVS snapshot in Step 2.";
+    } else {
+      const total = vals.reduce((a,b)=>a+b,0);
+      const pct = Math.round((total/25)*100);
+      sumScore.textContent = pct + "/100";
+      let band;
+      if (pct <= 39) band = "High chaos Habitome.";
+      else if (pct <= 69) band = "Mixed; good for integrated support.";
+      else if (pct <= 85) band = "Supportive base.";
+      else band = "Strong; preserve.";
+      sumBand.textContent = band;
+    }
+
+    // Clinical
+    const sumClinical = document.getElementById('sumClinical');
+    if (!state.clinical.keys.length) {
+      sumClinical.textContent = "Set clinical focus in Step 3.";
+    } else {
+      const labels = state.clinical.keys.map(k => {
+        return {
+          speech:"Speech & Language",
+          ot:"Sensory & OT",
+          physio:"Motor / Physio",
+          psych:"Behavior / Emotional",
+          speduc:"Academic / IEP",
+          audio:"Hearing / Listening"
+        }[k] || k;
+      });
+      sumClinical.textContent = labels.join(", ");
+    }
+
+    // Plan
+    const sumPlan = document.getElementById('sumPlan');
+    const sumPlanText = document.getElementById('sumPlanText');
+    if (!state.plan.keys.length) {
+      sumPlan.textContent = "No actions selected.";
+      sumPlanText.textContent = "Choose integrated actions in Step 4 to see the micro-plan.";
+    } else {
+      const labels = state.plan.keys.map(labelHabit);
+      sumPlan.textContent = labels.join(" | ");
+      sumPlanText.innerHTML = state.plan.html || "";
+    }
+
+    // Parent
+    const sumParent = document.getElementById('sumParent');
+    if (!state.parent.keys.length && !state.parent.notes) {
+      sumParent.textContent = "No modules selected.";
+    } else {
+      const labels = state.parent.keys.map(k => {
+        return {
+          understandDx:"Psychoeducation",
+          routineTraining:"Routines & Q-dots",
+          screenRules:"Screens & Sleep",
+          meltdownCoach:"Meltdown Coaching",
+          foodCoach:"Y-Diet & Feeding",
+          schoolPartner:"School Partnership",
+          parentCare:"Parent Self-care"
+        }[k] || k;
+      });
+      sumParent.textContent =
+        (labels.length ? labels.join(", ") : "") +
+        (state.parent.notes ? " | Notes: " + state.parent.notes : "");
+    }
+
+    // Monitoring
+    const sumMon = document.getElementById('sumMon');
+    const cells = state.monitor.cells;
+    if (!cells.length) {
+      sumMon.textContent = "–";
+    } else {
+      let total = 0, done = 0;
+      cells.forEach(row => row.forEach(v => { total++; if (v) done++; }));
+      const pct = total ? Math.round((done/total)*100) : 0;
+      sumMon.textContent = pct ? pct + "% adherence" : "–";
+    }
+  }
+
+  // Init summary once
+  refreshSummary();
+</script>
+</body>
+</html>
+

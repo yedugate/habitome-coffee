@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ADIME Y-Diet Planner | Y2Z × Lotus Care Rehab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-soft: #eef2ff;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37,99,235,0.08);
+      --accent-alt: #22c55e;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --radius-xl: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 14px 40px rgba(15,23,42,0.10);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, -system-ui, sans-serif;
+      --transition: 0.22s ease;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app-wrap {
+      max-width: 1240px;
+      margin: 20px auto 32px;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    header .title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    header .title span.sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .badge-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0,1fr);
+      gap: 14px;
+      align-items: flex-start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: sticky;
+      top: 10px;
+    }
+    .sidebar-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .nav-btn {
+      border: none;
+      width: 100%;
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .nav-btn span.label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn span.step {
+      width: 16px;
+      height: 16px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      font-size: 0.62rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #eff6ff;
+      box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+    }
+    .nav-btn.active span.step {
+      background: rgba(15,23,42,0.96);
+      color: #eff6ff;
+    }
+    .nav-btn:hover:not(.active) {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+    .nav-caption {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .status-card {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      font-size: 0.7rem;
+      display: grid;
+      gap: 2px;
+    }
+    .status-label { color: var(--muted); }
+    .status-value {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .content {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 16px;
+      min-height: 420px;
+    }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(4px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    h2.section-title {
+      font-size: 1.02rem;
+      margin: 0 0 2px;
+    }
+    p.section-sub {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 6px;
+    }
+    .field label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      padding: 6px 7px;
+      font-size: 0.78rem;
+      outline: none;
+      transition: var(--transition);
+      font-family: inherit;
+      background: #f9fafb;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.06);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 4px 0 2px;
+    }
+    .pill {
+      padding: 3px 7px;
+      font-size: 0.68rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+      background: #fff;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .btn {
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #eff6ff;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(37,99,235,0.4);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      background: #f3f4ff;
+      color: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+      margin-top: 4px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 4px 5px;
+      text-align: center;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+    td.habit-label {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .tracker-cell {
+      cursor: pointer;
+      transition: var(--transition);
+      background: #ffffff;
+    }
+    .tracker-cell.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+      gap: 8px;
+      margin: 6px 0;
+    }
+    .summary-card {
+      border-radius: 14px;
+      padding: 7px 8px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      font-size: 0.7rem;
+      display: grid;
+      gap: 2px;
+    }
+    .summary-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .summary-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .summary-note {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .pill-small {
+      font-size: 0.6rem;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-block;
+      margin-right: 3px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrap">
+  <header>
+    <div class="title">
+      <div>ADIME-based Y-Diet Planner for ADHD & Neurodevelopmental Kids</div>
+      <span class="sub">Y2Z Life Systems × Lotus Care Rehab · Nutrition & Habitome integrated for today’s children</span>
+    </div>
+    <div class="badge-wrap">
+      <div class="badge"><span class="dot"></span> ADIME Framework</div>
+      <div class="badge"><span class="dot"></span> Y-Diet × Habitome</div>
+      <div class="badge"><span class="dot"></span> Pilot Ready SPA</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">ADIME Flow</div>
+      <button class="nav-btn active" data-view="about">
+        <span class="label"><span class="step">0</span> Overview</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="child">
+        <span class="label"><span class="step">1</span> Child Profile</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="assessment">
+        <span class="label"><span class="step">A</span> Assessment</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="diagnosis">
+        <span class="label"><span class="step">D</span> Diagnosis</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="intervention">
+        <span class="label"><span class="step">I</span> Intervention Plan</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="monitoring">
+        <span class="label"><span class="step">M/E</span> Monitoring</span><span>›</span>
+      </button>
+      <button class="nav-btn" data-view="summary">
+        <span class="label"><span class="step">✔</span> Summary</span><span>›</span>
+      </button>
+
+      <div class="nav-caption">
+        Use during consults to build an ADIME-aligned Y-Diet plan that fits therapy, ADHD profile & family Habitome.
+      </div>
+      <div class="status-card">
+        <div class="status-label">Child:</div>
+        <div class="status-value" id="statusChild">Not set</div>
+        <div class="status-label">Y-Diet Habitome Score (A):</div>
+        <div class="status-value" id="statusScore">–</div>
+        <div class="status-label">Key Nutrition Dx:</div>
+        <div class="status-value" id="statusDx">–</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+      <!-- OVERVIEW -->
+      <section class="view active" id="view-about">
+        <h2 class="section-title">ADIME + Habitome for Real-World ADHD Nutrition</h2>
+        <p class="section-sub">
+          This single-page app helps Y2Z × Lotus teams move from random “diet tips”
+          to a structured ADIME process tailored for Autism/ADHD and current-generation kids.
+        </p>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">A · Assessment</div>
+            <div class="summary-note">
+              Map meals, screens, sleep, behavior, and family pattern → auto Y-Diet Habitome Score.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">D · Diagnosis</div>
+            <div class="summary-note">
+              Select focused nutrition & habit diagnoses (PES-style) linked to ADHD/ND needs.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">I · Intervention</div>
+            <div class="summary-note">
+              Generate 3–5 micro-actions (Y-Diet + Habitome) co-branded with therapy goals.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">M/E · Monitoring & Evaluation</div>
+            <div class="summary-note">
+              Weekly tracker for adherence & behavior; use in joint review.
+            </div>
+          </div>
+        </div>
+        <p class="section-sub">
+          Start with <span class="pill-small">Child Profile</span> and follow the ADIME steps.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-view-jump="child">Start with Child Profile →</button>
+        </div>
+      </section>
+
+      <!-- CHILD PROFILE -->
+      <section class="view" id="view-child">
+        <h2 class="section-title">Step 1 · Child Profile</h2>
+        <p class="section-sub">
+          Minimal details to personalise ADIME & keep it aligned to Lotus clinical goals.
+        </p>
+        <div class="grid-2">
+          <div class="field">
+            <label>Child Name</label>
+            <input id="childName" type="text" placeholder="e.g., Aarav K."/>
+          </div>
+          <div class="field">
+            <label>Age</label>
+            <input id="childAge" type="number" min="3" max="18" placeholder="e.g., 8"/>
+          </div>
+          <div class="field">
+            <label>Primary Concern / Dx</label>
+            <select id="childDx">
+              <option value="">Select</option>
+              <option>ADHD – Inattentive</option>
+              <option>ADHD – Hyperactive/Impulsive</option>
+              <option>ADHD – Combined</option>
+              <option>Autism + ADHD traits</option>
+              <option>Learning Difficulty + ADHD</option>
+              <option>Other Neurodevelopmental Concern</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Therapy Team (Lotus)</label>
+            <input id="childTeam" type="text" placeholder="e.g., SLP, OT, Psych, Special Educator"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Key Functional Goals (from Lotus)</label>
+          <textarea id="childGoals" placeholder="e.g., Attention in class, reduce evening meltdowns, improve breakfast habit, better sleep schedule."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="about">← Back</button>
+          <button class="btn btn-primary" id="saveChild">Save & go to Assessment (A) →</button>
+        </div>
+      </section>
+
+      <!-- ASSESSMENT -->
+      <section class="view" id="view-assessment">
+        <h2 class="section-title">A · Assessment – Y-Diet & Habitome Snapshot</h2>
+        <p class="section-sub">
+          Rate current patterns. 1 = very poor / chaotic · 5 = strong / supportive.
+          This creates a Y-Diet Habitome Score for decision-making (not diagnosis).
+        </p>
+        <div class="grid-2">
+          <div class="field">
+            <label>Meal Regularity (breakfast, lunch, dinner)</label>
+            <select class="assess-input" data-key="meals">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Often skips; very irregular</option>
+              <option value="2">2 · Many delays; frequent skip</option>
+              <option value="3">3 · Some structure; 2 stable meals</option>
+              <option value="4">4 · Mostly regular 3 meals</option>
+              <option value="5">5 · Very regular; structured</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Food Quality (whole vs ultra-processed)</label>
+            <select class="assess-input" data-key="quality">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Dominant junk / UPFs</option>
+              <option value="2">2 · Daily junk; low fruits/veg</option>
+              <option value="3">3 · Mixed; some good, some junk</option>
+              <option value="4">4 · Mostly balanced choices</option>
+              <option value="5">5 · High whole foods; minimal junk</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Breakfast Habit</label>
+            <select class="assess-input" data-key="breakfast">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Rarely eats breakfast</option>
+              <option value="2">2 · Very inconsistent</option>
+              <option value="3">3 · Most days, simple</option>
+              <option value="4">4 · Consistent & decent quality</option>
+              <option value="5">5 · Strong, protein-rich pattern</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Hydration</label>
+            <select class="assess-input" data-key="water">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Very low; fights water</option>
+              <option value="2">2 · Low; some sugary drinks</option>
+              <option value="3">3 · Adequate on some days</option>
+              <option value="4">4 · Good most days</option>
+              <option value="5">5 · Very good + minimal sugary drinks</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Screen with Food (TV/phone during meals)</label>
+            <select class="assess-input" data-key="screenMeals">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Almost always with screens</option>
+              <option value="2">2 · Frequent; hard to remove</option>
+              <option value="3">3 · Mixed</option>
+              <option value="4">4 · Rare; only special cases</option>
+              <option value="5">5 · Never; mindful meals</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sleep Timing & Duration</label>
+            <select class="assess-input" data-key="sleep">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Very late; inadequate</option>
+              <option value="2">2 · Irregular; frequent battles</option>
+              <option value="3">3 · Some pattern; not ideal</option>
+              <option value="4">4 · Predictable; near-adequate</option>
+              <option value="5">5 · Strong routine; age-appropriate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Movement / Outdoor Play</label>
+            <select class="assess-input" data-key="movement">
+              <option value="0">Select rating</option>
+              <option value="1">1 · Almost no active play</option>
+              <option value="2">2 · Rare; mostly screens</option>
+              <option value="3">3 · Some play; inconsistent</option>
+              <option value="4">4 · Regular moderate activity</option>
+              <option value="5">5 · Strong daily active play</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Parent Feeding Climate (pressure, shouting, bribes)</label>
+            <select class="assess-input" data-key="climate">
+              <option value="0">Select rating</option>
+              <option value="1">1 · High conflict / pressure</option>
+              <option value="2">2 · Frequent battles</option>
+              <option value="3">3 · Mixed; some awareness</option>
+              <option value="4">4 · Mostly calm</option>
+              <option value="5">5 · Consistently supportive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">Y-Diet Habitome Score</div>
+            <div class="summary-value" id="assessScore">–</div>
+            <div class="summary-note" id="assessBand">Complete all ratings to calculate.</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Key Risk / Focus Signals</div>
+            <div class="summary-note" id="assessFocus">
+              Lowest scoring domains will be highlighted to guide Diagnosis (D).
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="child">← Back</button>
+          <button class="btn btn-primary" id="toDiagnosis">Use Assessment → Diagnosis (D)</button>
+        </div>
+      </section>
+
+      <!-- DIAGNOSIS -->
+      <section class="view" id="view-diagnosis">
+        <h2 class="section-title">D · Nutrition / Habit Diagnosis (PES-style)</h2>
+        <p class="section-sub">
+          Select focused problem areas. This is a structured description, not a medical label.
+        </p>
+        <div class="field">
+          <label>Select Key Problem Themes (max 3–4)</label>
+          <div class="pill-row" id="dxPills">
+            <div class="pill" data-key="irregularMeals">Irregular / skipped meals impacting focus & behavior</div>
+            <div class="pill" data-key="lowBreakfast">Inadequate breakfast quality / frequency</div>
+            <div class="pill" data-key="highJunk">High UPF / sugary snack intake</div>
+            <div class="pill" data-key="screenEating">Screen-based distracted eating</div>
+            <div class="pill" data-key="poorHydration">Poor hydration pattern</div>
+            <div class="pill" data-key="sleepNutritionLink">Poor sleep-nutrition rhythm</div>
+            <div class="pill" data-key="noStructure">Lack of routine & parent consistency</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Suggested PES Statement (editable)</label>
+          <textarea id="dxPes" placeholder="e.g., Inadequate structured breakfast intake related to chaotic morning routine and screen distraction, as evidenced by frequent skipping, late start, and reported concentration difficulties in school."></textarea>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">Quick Dx Snapshot</div>
+          <div class="summary-note" id="dxSummary">Choose themes to auto-generate a concise problem description.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="assessment">← Back</button>
+          <button class="btn btn-primary" id="toIntervention">Next → Intervention Plan (I)</button>
+        </div>
+      </section>
+
+      <!-- INTERVENTION -->
+      <section class="view" id="view-intervention">
+        <h2 class="section-title">I · Y-Diet & Habitome Intervention (Top 3–5 Actions)</h2>
+        <p class="section-sub">
+          Choose practical actions fitted to ADHD/ND and family life. The tool suggests micro-habits and Y-Diet rules.
+        </p>
+        <div class="field">
+          <label>Pick Intervention Priorities (max 5)</label>
+          <div class="pill-row" id="intPills">
+            <div class="pill" data-key="fixBreakfast">Daily non-negotiable breakfast</div>
+            <div class="pill" data-key="structureMeals">Structure 3 meal times</div>
+            <div class="pill" data-key="cutUPF">Reduce ultra-processed snacks</div>
+            <div class="pill" data-key="hydrate">Hydration routine (bottle, cues)</div>
+            <div class="pill" data-key="noScreenMeals">No screens during meals</div>
+            <div class="pill" data-key="sleepRoutine">Align dinner + sleep timing</div>
+            <div class="pill" data-key="parentModel">Parent modeling calm eating</div>
+            <div class="pill" data-key="smartSnacks">Y-Diet smart snack swaps</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Auto-Suggested Micro Plan</label>
+          <div id="intPlanBox" style="font-size:0.72rem;color:var(--muted);padding:6px 7px;border-radius:12px;border:1px dashed var(--line);background:#f9fafb;">
+            Select priorities above to generate a concise parent-facing plan.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="diagnosis">← Back</button>
+          <button class="btn btn-primary" id="toMonitoring">Save Plan → Monitoring (M/E)</button>
+        </div>
+      </section>
+
+      <!-- MONITORING -->
+      <section class="view" id="view-monitoring">
+        <h2 class="section-title">M/E · Monitoring & Evaluation</h2>
+        <p class="section-sub">
+          Track weekly adherence for selected actions. Click cells to mark days followed.
+        </p>
+        <div id="monInfo" class="section-sub" style="margin-bottom:4px;"></div>
+        <div id="monTableWrap"></div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">Weekly Adherence</div>
+            <div class="summary-value" id="monScore">–</div>
+            <div class="summary-note">
+              Use as discussion tool, not punishment. 50–70% early is realistic; improve gradually.
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Clinical / Behavior Notes</div>
+            <div class="summary-note">
+              During Lotus × Y2Z review, link adherence trends with focus, sleep, meltdowns & growth.
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="intervention">← Back</button>
+          <button class="btn btn-primary" data-view-jump="summary">Go to Summary →</button>
+        </div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section class="view" id="view-summary">
+        <h2 class="section-title">Summary · ADIME Snapshot for Pilot Record</h2>
+        <p class="section-sub">
+          Copy/export this into your EMR or PDF as the official ADIME-style Y-Diet plan summary.
+        </p>
+        <div class="summary-card">
+          <div class="summary-title">Child & Context</div>
+          <div class="summary-note" id="sumChild">–</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-title">Assessment · Y-Diet Habitome Score</div>
+            <div class="summary-value" id="sumAssessScore">–</div>
+            <div class="summary-note" id="sumAssessBand">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Diagnosis Themes</div>
+            <div class="summary-note" id="sumDx">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Intervention Priorities</div>
+            <div class="summary-note" id="sumInt">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Monitoring (Last Week)</div>
+            <div class="summary-value" id="sumMon">–</div>
+            <div class="summary-note">Use as trend across weeks, not one-time judgement.</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">Micro Plan Text (Parent-facing)</div>
+          <div class="summary-note" id="sumPlanText">Plan will appear once interventions are selected.</div>
+        </div>
+        <p class="section-sub" style="margin-top:6px;">
+          Print via browser or save as PDF. For production, connect this SPA to secure logins & database.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-view-jump="monitoring">← Back</button>
+          <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // ---------- STATE ----------
+  const state = {
+    child: { name:"", age:"", dx:"", team:"", goals:"" },
+    assess: {
+      meals:0, quality:0, breakfast:0, water:0,
+      screenMeals:0, sleep:0, movement:0, climate:0
+    },
+    dx: {
+      keys: [],
+      pes: ""
+    },
+    intervention: {
+      keys: [],
+      html: ""
+    },
+    monitoring: {
+      habits: [],
+      cells: [] // [habit][day]
+    }
+  };
+
+  // ---------- NAVIGATION ----------
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const view = document.getElementById('view-' + id);
+    if (view) view.classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === id);
+    });
+
+    if (id === 'summary') {
+      refreshSummary();
+    }
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.view));
+  });
+
+  document.querySelectorAll('[data-view-jump]').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.getAttribute('data-view-jump')));
+  });
+
+  // ---------- CHILD PROFILE ----------
+  document.getElementById('saveChild').addEventListener('click', () => {
+    state.child.name = document.getElementById('childName').value.trim();
+    state.child.age = document.getElementById('childAge').value.trim();
+    state.child.dx = document.getElementById('childDx').value;
+    state.child.team = document.getElementById('childTeam').value.trim();
+    state.child.goals = document.getElementById('childGoals').value.trim();
+
+    document.getElementById('statusChild').textContent =
+      state.child.name || "Not set";
+    showView('assessment');
+  });
+
+  // ---------- ASSESSMENT ----------
+  document.querySelectorAll('.assess-input').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const key = sel.dataset.key;
+      state.assess[key] = parseInt(sel.value || "0", 10);
+      updateAssessmentScore();
+    });
+  });
+
+  function updateAssessmentScore() {
+    const vals = Object.values(state.assess);
+    const filled = vals.filter(v => v > 0);
+    const assessScoreEl = document.getElementById('assessScore');
+    const assessBandEl = document.getElementById('assessBand');
+    const focusEl = document.getElementById('assessFocus');
+    const statusScore = document.getElementById('statusScore');
+
+    if (filled.length < vals.length) {
+      assessScoreEl.textContent = "–";
+      assessBandEl.textContent = "Complete all fields to view score.";
+      focusEl.textContent = "Lowest domains will guide Dx and interventions.";
+      statusScore.textContent = "–";
+      return;
+    }
+
+    const total = vals.reduce((a,b)=>a+b,0);
+    const max = vals.length * 5;
+    const pct = Math.round((total / max) * 100);
+    assessScoreEl.textContent = pct + "/100";
+    statusScore.textContent = pct + "/100";
+
+    let band;
+    if (pct <= 39) band = "High-risk Y-Diet Habitome: urgent basic structure needed.";
+    else if (pct <= 69) band = "Mixed: good pilot group – target 3–4 areas.";
+    else if (pct <= 85) band = "Supportive: fine-tune for ADHD/ND needs.";
+    else band = "Strong: maintain; use gentle, precise tweaks.";
+
+    assessBandEl.textContent = band;
+
+    // Focus: lowest 2 domains
+    const entries = Object.entries(state.assess);
+    entries.sort((a,b)=>a[1]-b[1]);
+    const low = entries.slice(0,2).map(([k]) => labelAssess(k));
+    focusEl.textContent = "Suggested focus areas: " + low.join(", ") + ".";
+  }
+
+  function labelAssess(key) {
+    const map = {
+      meals: "Meal Regularity",
+      quality: "Food Quality",
+      breakfast: "Breakfast Habit",
+      water: "Hydration",
+      screenMeals: "Screens at Meals",
+      sleep: "Sleep Rhythm",
+      movement: "Movement/Play",
+      climate: "Parent Feeding Climate"
+    };
+    return map[key] || key;
+  }
+
+  document.getElementById('toDiagnosis').addEventListener('click', () => {
+    showView('diagnosis');
+  });
+
+  // ---------- DIAGNOSIS ----------
+  const dxPills = document.getElementById('dxPills');
+  dxPills.addEventListener('click', (e) => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    const key = pill.dataset.key;
+    const idx = state.dx.keys.indexOf(key);
+    if (idx >= 0) {
+      state.dx.keys.splice(idx,1);
+      pill.classList.remove('active');
+    } else {
+      if (state.dx.keys.length >= 4) return;
+      state.dx.keys.push(key);
+      pill.classList.add('active');
+    }
+    updateDxSummary();
+  });
+
+  document.getElementById('dxPes').addEventListener('input', (e) => {
+    state.dx.pes = e.target.value;
+  });
+
+  function updateDxSummary() {
+    const dxSummary = document.getElementById('dxSummary');
+    const statusDx = document.getElementById('statusDx');
+
+    if (!state.dx.keys.length) {
+      dxSummary.textContent = "Choose problem themes to generate a focused nutrition/habit diagnosis.";
+      statusDx.textContent = "–";
+      if (!state.dx.pes) {
+        document.getElementById('dxPes').placeholder =
+          "e.g., Inadequate structured breakfast intake related to chaotic mornings and screen distraction, as evidenced by frequent skipping and poor focus.";
+      }
+      return;
+    }
+
+    const labels = state.dx.keys.map(labelDx);
+    const text = "Key themes: " + labels.join("; ") + ".";
+    dxSummary.textContent = text;
+    statusDx.textContent = labels[0] || "Set";
+    if (!state.dx.pes) {
+      document.getElementById('dxPes').value =
+        "Nutrition/habit issues including " + labels.join(", ") +
+        " contributing to suboptimal attention, regulation, or growth in the context of ADHD/ND, " +
+        "as evidenced by parent report and Y-Diet Habitome Assessment.";
+      state.dx.pes = document.getElementById('dxPes').value;
+    }
+  }
+
+  function labelDx(key) {
+    const map = {
+      irregularMeals: "Irregular / skipped meals",
+      lowBreakfast: "Weak breakfast pattern",
+      highJunk: "High ultra-processed / sugary intake",
+      screenEating: "Distracted screen-based eating",
+      poorHydration: "Inadequate hydration",
+      sleepNutritionLink: "Poor alignment of meals & sleep",
+      noStructure: "Lack of routine & parent consistency"
+    };
+    return map[key] || key;
+  }
+
+  document.getElementById('toIntervention').addEventListener('click', () => {
+    showView('intervention');
+  });
+
+  // ---------- INTERVENTION ----------
+  const intPills = document.getElementById('intPills');
+  intPills.addEventListener('click', (e) => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    const key = pill.dataset.key;
+    const idx = state.intervention.keys.indexOf(key);
+    if (idx >= 0) {
+      state.intervention.keys.splice(idx,1);
+      pill.classList.remove('active');
+    } else {
+      if (state.intervention.keys.length >= 5) return;
+      state.intervention.keys.push(key);
+      pill.classList.add('active');
+    }
+    updateInterventionPlan();
+  });
+
+  function updateInterventionPlan() {
+    const box = document.getElementById('intPlanBox');
+    if (!state.intervention.keys.length) {
+      box.textContent = "Select priorities to generate a simple micro-plan.";
+      state.intervention.html = "";
+      return;
+    }
+    let html = "";
+    state.intervention.keys.forEach(k => {
+      if (k === 'fixBreakfast') {
+        html += "<div><strong>Daily Breakfast:</strong> Child eats within 30 mins of waking; simple local options (idli, dosa, egg, milk + nuts, etc.); no phone/TV.</div>";
+      }
+      if (k === 'structureMeals') {
+        html += "<div><strong>Structured Meals:</strong> Fix breakfast, lunch, dinner times; family sits together at least once/day.</div>";
+      }
+      if (k === 'cutUPF') {
+        html += "<div><strong>Ultra-processed Reduction:</strong> Cap packaged snacks to defined days/quantities; introduce 1 real-food snack daily.</div>";
+      }
+      if (k === 'hydrate') {
+        html += "<div><strong>Hydration:</strong> Dedicated water bottle; 3–5 refill cues linked to routines (wake, school return, homework, dinner).</div>";
+      }
+      if (k === 'noScreenMeals') {
+        html += "<div><strong>No Screens at Meals:</strong> Visual rule; designate one \"meal conversation\" question per day instead of TV.</div>";
+      }
+      if (k === 'sleepRoutine') {
+        html += "<div><strong>Dinner–Sleep Link:</strong> Early lighter dinner; no heavy sugar/caffeine late; 30–45 min calm wind-down.</div>";
+      }
+      if (k === 'parentModel') {
+        html += "<div><strong>Parent Modeling:</strong> Adults avoid phones at table; no shaming around food; use calm prompts & praise.</div>";
+      }
+      if (k === 'smartSnacks') {
+        html += "<div><strong>Smart Snacks:</strong> Keep ready: fruits, nuts, chana, sundal, boiled eggs; make them first-visible; chips/chocolates non-visible.</div>";
+      }
+    });
+    box.innerHTML = html;
+    state.intervention.html = html;
+  }
+
+  document.getElementById('toMonitoring').addEventListener('click', () => {
+    buildMonitoringTable();
+    showView('monitoring');
+  });
+
+  // ---------- MONITORING ----------
+  function buildMonitoringTable() {
+    const wrap = document.getElementById('monTableWrap');
+    const keys = state.intervention.keys;
+    wrap.innerHTML = "";
+    if (!keys.length) {
+      wrap.innerHTML =
+        '<div style="font-size:0.74rem;color:var(--muted);padding:6px 7px;border-radius:10px;border:1px dashed var(--line);background:#f9fafb;">Select at least one intervention priority to track.</div>';
+      state.monitoring.habits = [];
+      state.monitoring.cells = [];
+      document.getElementById('monInfo').textContent = "";
+      document.getElementById('monScore').textContent = "–";
+      return;
+    }
+
+    const habits = keys.map(defaultHabitLabel);
+    state.monitoring.habits = habits;
+    state.monitoring.cells = habits.map(()=>Array(7).fill(false));
+
+    const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    let html = "<table><thead><tr><th>Action</th>";
+    days.forEach(d => html += "<th>"+d+"</th>");
+    html += "</tr></thead><tbody>";
+    habits.forEach((h, i) => {
+      html += "<tr><td class='habit-label'>"+h+"</td>";
+      days.forEach((d, j) => {
+        html += "<td class='tracker-cell' data-row='"+i+"' data-col='"+j+"'></td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+
+    document.getElementById('monInfo').textContent =
+      "Tick only when action was reasonably met. Use in review to adjust plan kindly.";
+
+    document.querySelectorAll('.tracker-cell').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const r = parseInt(cell.dataset.row,10);
+        const c = parseInt(cell.dataset.col,10);
+        const cur = state.monitoring.cells[r][c];
+        state.monitoring.cells[r][c] = !cur;
+        cell.classList.toggle('active', !cur);
+        cell.textContent = !cur ? "✓" : "";
+        updateMonitoringScore();
+      });
+    });
+
+    updateMonitoringScore();
+  }
+
+  function defaultHabitLabel(key) {
+    const map = {
+      fixBreakfast: "Daily breakfast taken",
+      structureMeals: "3 structured meal times followed",
+      cutUPF: "UPF/junk limited as planned",
+      hydrate: "Water refills completed",
+      noScreenMeals: "Meals without screens",
+      sleepRoutine: "Dinner + sleep routine followed",
+      parentModel: "Parents modeled calm eating",
+      smartSnacks: "Smart snack swaps used"
+    };
+    return map[key] || key;
+  }
+
+  function updateMonitoringScore() {
+    const cells = state.monitoring.cells;
+    if (!cells.length) {
+      document.getElementById('monScore').textContent = "–";
+      return;
+    }
+    let total = 0, done = 0;
+    cells.forEach(row => row.forEach(val => {
+      total += 1;
+      if (val) done += 1;
+    }));
+    const pct = total ? Math.round((done/total)*100) : 0;
+    const txt = pct ? pct + "% of planned actions done" : "–";
+    document.getElementById('monScore').textContent = txt;
+  }
+
+  // ---------- SUMMARY ----------
+  function refreshSummary() {
+    // Child
+    const c = state.child;
+    const sumChild = document.getElementById('sumChild');
+    if (!c.name) {
+      sumChild.textContent = "Set child profile in Step 1.";
+    } else {
+      sumChild.textContent =
+        `${c.name}, Age ${c.age || "–"} · ${c.dx || "Concern not set"} · Team: ${c.team || "–"} · Goals: ${c.goals || "–"}`;
+    }
+
+    // Assessment
+    const vals = Object.values(state.assess);
+    const sumAssessScore = document.getElementById('sumAssessScore');
+    const sumAssessBand = document.getElementById('sumAssessBand');
+    if (vals.some(v => v === 0)) {
+      sumAssessScore.textContent = "–";
+      sumAssessBand.textContent = "Complete assessment ratings in A-step.";
+    } else {
+      const total = vals.reduce((a,b)=>a+b,0);
+      const max = vals.length * 5;
+      const pct = Math.round((total / max)*100);
+      sumAssessScore.textContent = pct + "/100";
+      let band;
+      if (pct <= 39) band = "High-risk Y-Diet Habitome.";
+      else if (pct <= 69) band = "Mixed; targeted support in pilot.";
+      else if (pct <= 85) band = "Supportive base; refine.";
+      else band = "Strong base; maintain & personalize.";
+      sumAssessBand.textContent = band;
+    }
+
+    // Dx
+    const sumDx = document.getElementById('sumDx');
+    if (!state.dx.keys.length && !state.dx.pes) {
+      sumDx.textContent = "Set key nutrition/habit diagnosis in D-step.";
+    } else {
+      const themes = state.dx.keys.map(labelDx).join(", ");
+      sumDx.textContent = (themes ? "Themes: " + themes + ". " : "") +
+        (state.dx.pes ? "PES: " + state.dx.pes : "");
+    }
+
+    // Interventions
+    const sumInt = document.getElementById('sumInt');
+    if (!state.intervention.keys.length) {
+      sumInt.textContent = "Select intervention priorities in I-step.";
+    } else {
+      const labels = state.intervention.keys.map(k => defaultHabitLabel(k));
+      sumInt.textContent = labels.join(" | ");
+    }
+
+    // Monitoring
+    const sumMon = document.getElementById('sumMon');
+    const cells = state.monitoring.cells;
+    if (!cells.length) {
+      sumMon.textContent = "–";
+    } else {
+      let total = 0, done = 0;
+      cells.forEach(row => row.forEach(v => {
+        total++; if (v) done++;
+      }));
+      const pct = total ? Math.round((done/total)*100) : 0;
+      sumMon.textContent = pct ? pct + "% adherence" : "–";
+    }
+
+    // Plan text
+    const sumPlanText = document.getElementById('sumPlanText');
+    sumPlanText.innerHTML = state.intervention.html ||
+      "Once you pick intervention priorities, a clear micro-plan will appear here.";
+  }
+
+  // Init
+  refreshSummary();
+</script>
+</body>
+</html>
+
